@@ -1,0 +1,43 @@
+-- =========================================================
+--  BÀI TẬP: APP BÁN TRÀ SỮA (Flutter + Supabase)
+--  Tạo bảng menu trà sữa + phân quyền (RLS) + dữ liệu mẫu
+--  Cách dùng: mở Supabase > SQL Editor > New query > dán toàn bộ > Run
+-- =========================================================
+
+-- 1) Bảng "drinks" = danh sách món trà sữa
+create table if not exists public.drinks (
+  id          bigint generated always as identity primary key,
+  name        text        not null,            -- tên món
+  price       integer     not null default 0,  -- giá (VND)
+  description text,                             -- mô tả
+  image_url   text,                             -- link ảnh (tùy chọn)
+  created_at  timestamptz not null default now()
+);
+
+-- 2) Bật Row Level Security (bảo mật theo dòng)
+alter table public.drinks enable row level security;
+
+-- 3) Policy: ai cũng XEM được menu
+drop policy if exists "drinks_select_all" on public.drinks;
+create policy "drinks_select_all"
+  on public.drinks for select using (true);
+
+-- 4) Policy: phải ĐĂNG NHẬP mới được Thêm / Sửa / Xóa
+drop policy if exists "drinks_insert_auth" on public.drinks;
+create policy "drinks_insert_auth"
+  on public.drinks for insert to authenticated with check (true);
+
+drop policy if exists "drinks_update_auth" on public.drinks;
+create policy "drinks_update_auth"
+  on public.drinks for update to authenticated using (true) with check (true);
+
+drop policy if exists "drinks_delete_auth" on public.drinks;
+create policy "drinks_delete_auth"
+  on public.drinks for delete to authenticated using (true);
+
+-- 5) Dữ liệu mẫu (seed) — có sẵn vài món để demo
+insert into public.drinks (name, price, description, image_url) values
+  ('Trà sữa truyền thống',        25000, 'Vị trà sữa cổ điển, béo nhẹ',      null),
+  ('Trà sữa trân châu đường đen', 35000, 'Trân châu đường đen dẻo thơm',     null),
+  ('Trà sữa matcha',              38000, 'Matcha Nhật đắng nhẹ, thanh mát',  null),
+  ('Hồng trà sữa',                30000, 'Hồng trà đậm vị kết hợp sữa',      null);
