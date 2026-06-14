@@ -4,6 +4,11 @@ _supabase_info.txt
 ~$*
 Excercise-PRM/
 
+# Tai lieu .md (giu ban local, khong push len GitHub)
+/HUONG_DAN_TRA_SUA.md
+/THUYET_TRINH_TRA_SUA.md
+/README.md
+
 # Miscellaneous
 *.class
 *.log
